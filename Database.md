@@ -1,5 +1,3 @@
-# Database
-
 The database that is used to contain the data used for analysis in the Language Insights Project is described here. The data is contained in the following tables:
 
  * `review`
