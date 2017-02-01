@@ -4,6 +4,8 @@ The database that is used to contain the data used for analysis in the Language 
  * `bug`
  * `vulnerability`
  * `review_bug`
+ * `message`
+ * `token`
 
 In the subsections that follow, each of these tables are described in detail with specific attention given to the role of each column in the table.
 
@@ -57,3 +59,28 @@ Each row in this table is a mapping between a review identifier and a bug identi
 
  * `review_id` - Foreign key to `review.id`.
  * `bug_id` - Foreign key to `bug.id`.
+
+## `message`
+
+Each row in this table represents a message in a code review.
+
+### Columns
+
+ * `id` - Automatically generated unique identifier.
+ * `posted` - The date and time when the message was posted.
+ * `sender` - The email address of the reviewer posting the message.
+ * `text` - The *cleaned* text from the message. Cleaning a message involves removal of (1) quoted text from the message that this message is a response to (2) hyperlinks to code reviews (3) multiple adjacent newlines.
+ * `review_id` - Foreign key to `review.id` that represents the review that the message belongs to.
+
+## `token`
+
+Each row in this table represents a token (i.e. a single word) from a message in a code review.
+
+### Columns
+
+ * `id` - Automatically generated unique identifier.
+ * `text` - The raw text of the token.
+ * `base` - The base form of the text. Currently, the base form is obtained through lemmatization.
+ * `frequency` - The number of times the text appears in the message.
+ * `pos` - The part of speech that the text is associated with in the message.
+ * `message_id` - Foreign key to `message.id`.
