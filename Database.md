@@ -79,8 +79,8 @@ Each row in this table represents a token (i.e. a single word) from a message in
 ### Columns
 
  * `id` - Automatically generated unique identifier.
- * `text` - The raw text of the token.
- * `base` - The base form of the text. Currently, the base form is obtained through lemmatization.
+ * `token` - The raw text of the token.
+ * `lemma` - The lemma of the token.
  * `frequency` - The number of times the text appears in the message.
  * `pos` - The part of speech that the text is associated with in the message.
  * `message_id` - Foreign key to `message.id`.
