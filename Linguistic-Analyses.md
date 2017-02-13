@@ -16,15 +16,22 @@ Term-Frequency-Inverse-Document-Frequency is the measure of how important a word
 
 ### Yngve & Frazier
 
-The Yngve and Frazier algorithms calculate a measure of syntactic complexity -- the relative difficulty in which it takes a reader to parse a sentence. Our implementations of these algorithms is based on the those described in:
+The Yngve and Frazier algorithms calculate a measure of syntactic complexity -- the relative difficulty in which it takes a reader to parse a sentence. Our implementations of these algorithms are based on and verified by those described in Roark <em>et al</em><sup> [1](#f1)</sup>.
 
-[Roark, B., Mitchell, M., Hosom, J. P., Hollingshead, K., & Kaye, J. (2011). Spoken language derived measures for detecting mild cognitive impairment. IEEE transactions on audio, speech, and language processing, 19(7), 2081-2090.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3244269/)
-
-These algorithms are similar in that they traverse the tree structure of a sentence's syntax and assign scores to the branches. They differ in how they assign those scores. Our implementations have been verified using the inputs and outputs described in <em>Roark et. al.</em>
+These algorithms are similar in that they traverse the tree structure of a sentence's syntax and assign scores to the branches. They differ in how they assign those scores. For further details, consult Roark <em>et al</em><sup> [1](#f1)</sup>.
 
 ### Content Density
 
+Content density is the ratio of [open-class words to closed-class words](https://en.wikipedia.org/wiki/Part_of_speech#Functional_classification). Word classes are determined by the part-of-speech tags assigned by the Berkeley Parser. The categorization of POS tags and the algorithm used to
+calculate content density is based on the work of Roark <em>et al</em><sup> [2](#f2)</sup>.
+
 ### Idea (Proposition) Density
+
 
 ---
 ## Sentiment
+
+
+#### Footnotes
+
+<a name="f1">[1]</a> [Roark, B., Mitchell, M., Hosom, J. P., Hollingshead, K., & Kaye, J. (2011). Spoken language derived measures for detecting mild cognitive impairment. IEEE transactions on audio, speech, and language processing, 19(7), 2081-2090.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3244269/)
