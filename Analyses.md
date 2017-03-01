@@ -45,7 +45,15 @@ We used the sentiment analysis model<sup> <b>[`[7]`](#f7)</b></sup> from the [St
 
 ### &#9733; Inquisitiveness
 
-Forthcoming...
+Uncovering security flaws in a software system involves a speculative thought process. A reviewer must consider the possibility that even the most unlikely scenario could have an impact on the piece of code being reviewed. The inquisitiveness metric (henceforth called <em>q-density</em> is an attempt to quantify this speculative type of conversation in code reviews.
+
+Q-density is estimated by counting the number of questions in a code review message. We have used a na&iuml;ve approach to estimate the value of this metric by the frequency of the symbol `?` in the message text. The assumption here is that the number of questions in a message is correlated with the number of occurrences of `?`. We validated this assumption by manually counting the number of questions in a sample of 399 code review messages obtained by random stratified sampling of messages with zero, one, and more than one occurrences of the symbol `?`. In the manual analysis, we not only looked for the `?` symbol but also read the contents of the messages to consider sentences that are phrased as a question but were not terminated by `?`. For instance, here is an excerpt from a message that contains a question (terminated by `?`) and a sentence that is phrased as a question but without being terminated by `?`: <em>"I'm not sure ... immutable. Is it OK ... is called? If it's OK, why we don't ... of MIDIHost"</em>. We used Spearman's rank correlation co-efficient (`ρ`) to quantify the correlation between the manually estimated number of questions and the number of occurrences of the symbol `?`. We found a strong, statistically significant (`p-value < 0.01`), positive correlation with `ρ = 0.93`.
+
+In our approach to calculating q-density, we used [NLTK](http://www.nltk.org/) to tokenize the data (i.e. break up sentences into words, separating out punctuation marks) and to compute the frequency of `?`. In the manual analysis of the 399 code review messages, we found that the q-density tends to over-estimate the actual number of questions in cases when a single question is terminated with multiple question marks or when a URL is incorrectly terminated at the `?` by the [NLTK](http://www.nltk.org/) tokenizer. Q-density also misses questions if they are not terminated by `?`. We, however, found only a few instances of these cases in our manual analysis.
+
+We chose to use the seemingly simplistic approach rather than more sophisticated approaches such as regular expressions or syntactic parse trees because, unlike traditional natural language, messages contained in code reviews tend to be informal and, sometimes, fragmented. Furthermore, the notion of a question in code review messages tends to go beyond the message itself, requiring additional context such as the line of source code that the sentence in a message is associated with.
+
+The number of questions is likely to be positively correlated with the size of the message. We accounted for this likelihood by expressing the metric as inquisitiveness per sentence in the message. We used [Stanford CoreNLP](https://github.com/stanfordnlp/CoreNLP) to split a message into sentences to count the number of sentences.
 
 ### &#9733; Propositional Density
 
