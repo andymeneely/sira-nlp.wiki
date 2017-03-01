@@ -13,6 +13,10 @@ As with the inquisitiveness metric, we used NLTK to tokenize messages in code re
 ---
 ## &#9658; Syntactic
 
+Software engineers participating in a code review are required to process a considerable amount of information in reviewing a piece of code. The structural complexity of the language used in code review messages could lead a developer to misunderstand a comment and consequently introduce a spurious change. The <em>syntactic</em> group of metrics is aimed at quantifying the complexity that may be in code review messages.
+
+A variety of metrics have been proposed to quantify the syntactic complexity of natural language sentences. While some of these metrics focus simply on sentence or utterance length<sup> <b>[`[20]`](#f20)</b></sup> or on part of speech information, others use information about the structure of sentences that can be extracted from syntactic parses or trees. In particular, there are several parse-based measures of complexity relying on the assumption that deviations from a given language's typical branching structure (in the case of English, right branching) are indicative of higher complexity<sup> <b>[`[8]`](#f8),[`[14]`](#f14)</b></sup>. In our study, we use three measures of syntactic complexity to quantify the complexity of code review messages: `(1)` Yngve score `(2)` Frazier score, and `(3)` propositional density. We describe the three metrics in greater detail below. The implementation of these metrics, which are adaptations of the algorithms described in Roark <em>et al.</em><sup> <b>[`[1]`](#f1)</b></sup> and Brown <em>et al.</em><sup> <b>[`[19]`](#f19)</b></sup>, have been borrowed from the [Speech Processing &amp; Linguistic Analysis Tool (SPLAT)](https://github.com/meyersbs/SPLAT/).
+
 ### &#9733; Yngve
 
 The Yngve score<sup> <b>[`[8]`](#f8)</b></sup> is a measure of syntactic complexity that is based on cognitive load<sup> <b>[`[9]`](#f9),[`[10]`](#f10)</b></sup>, specifically on the limited capabilities of the working memory<sup> <b>[`[11]`](#f11),[`[12]`](#f12),[`[13]`](#f13)</b></sup>. The Yngve score is computed using the tree representation of a sentence obtained by syntactically parsing the sentence. The tree is scanned using a pushdown stack in a top-down, right-to-left order. For every level of the tree, branches are labeled starting with 0 for the rightmost branch and incrementing by 1 as the parse progresses toward the left branch. Each word is then assigned a word score by summing up the labels for each branch in the path from the root node to the word (leaf node) as seen in Figure~\ref{fig:complexity}. See prior literature from Yngve<sup> <b>[`[8]`](#f8)</b></sup> and Roark <em>et al.</em><sup> <b>[`[1]`](#f1)</b></sup> for more information.
@@ -60,43 +64,44 @@ Although sentence length can serve as a proxy for syntactic complexity, we chose
 
 ### &#9749; Footnotes
 
-<a name="f1">`[1]`</a> [Roark, B., Mitchell, M., Hosom, J. P., Hollingshead, K., & Kaye, J. (2011). Spoken language derived measures for detecting mild cognitive impairment. IEEE transactions on audio, speech, and language processing, 19(7), 2081-2090.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3244269/pdf/nihms337885.pdf)
+&#128195; <a name="f1">`[1]`</a> [Roark, B., Mitchell, M., Hosom, J. P., Hollingshead, K., & Kaye, J. (2011). Spoken language derived measures for detecting mild cognitive impairment. IEEE transactions on audio, speech, and language processing, 19(7), 2081-2090.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3244269/pdf/nihms337885.pdf)
 
-<a name="f2">`[2]`</a> [Roark, B., Mitchell, M., & Hollingshead, K. (2007, June). Syntactic complexity measures for detecting mild cognitive impairment. In Proceedings of the Workshop on BioNLP 2007: Biological, Translational, and Clinical Language Processing (pp. 1-8). Association for Computational Linguistics.](https://ohsu.edu/xd/research/centers-institutes/orcatech/academic/upload/Syntactic-complexity-measures-for-detecting-Mild-Cognitive-Impairment.pdf)
+&#128195; <a name="f2">`[2]`</a> [Roark, B., Mitchell, M., & Hollingshead, K. (2007, June). Syntactic complexity measures for detecting mild cognitive impairment. In Proceedings of the Workshop on BioNLP 2007: Biological, Translational, and Clinical Language Processing (pp. 1-8). Association for Computational Linguistics.](https://ohsu.edu/xd/research/centers-institutes/orcatech/academic/upload/Syntactic-complexity-measures-for-detecting-Mild-Cognitive-Impairment.pdf)
 
-<a name="f3">`[3]`</a> [Roark, B., Hosom, J. P., Mitchell, M., & Kaye, J. A. (2007). Automatically derived spoken language markers for detecting mild cognitive impairment.](http://www.cslu.ogi.edu/people/hosom/pubs/roark_ICTA07-alzheimers_2007.pdf)
+&#128195; <a name="f3">`[3]`</a> [Roark, B., Hosom, J. P., Mitchell, M., & Kaye, J. A. (2007). Automatically derived spoken language markers for detecting mild cognitive impairment.](http://www.cslu.ogi.edu/people/hosom/pubs/roark_ICTA07-alzheimers_2007.pdf)
 
-<a name="f4">`[4]`</a> [Brown, C., Snodgrass, T., Kemper, S. J., Herman, R., & Covington, M. A. (2008). Automatic measurement of propositional idea density from part-of-speech tagging. Behavior research methods, 40(2), 540-545.](http://ai1.ai.uga.edu/caspr/BrownSnodgrassKemperHermanCovington2008.pdf)
+&#128195; <a name="f4">`[4]`</a> [Brown, C., Snodgrass, T., Kemper, S. J., Herman, R., & Covington, M. A. (2008). Automatic measurement of propositional idea density from part-of-speech tagging. Behavior research methods, 40(2), 540-545.](http://ai1.ai.uga.edu/caspr/BrownSnodgrassKemperHermanCovington2008.pdf)
 
-<a name="f5">`[5]`</a> [Salton, G., Buckley, C.: Term-weighting approaches in automatic text retrieval. Information Processing & Management 24(5), 513–523 (1988)](http://www.sciencedirect.com/science/article/pii/0306457388900210)
+&#128195; <a name="f5">`[5]`</a> [Salton, G., Buckley, C.: Term-weighting approaches in automatic text retrieval. Information Processing & Management 24(5), 513–523 (1988)](http://www.sciencedirect.com/science/article/pii/0306457388900210)
 
-<a name="f6">`[6]`</a> [Pletea, D., Vasilescu, B., Serebrenik, A.: Security and emotion: Sentiment analysis of security discussions on github. In: Proceedings of the 11th Working Conference on Mining Software Repositories. pp. 348–351. MSR 2014, ACM, New York, NY (2014)](http://dl.acm.org/citation.cfm?id=2597117)
+&#128195; <a name="f6">`[6]`</a> [Pletea, D., Vasilescu, B., Serebrenik, A.: Security and emotion: Sentiment analysis of security discussions on github. In: Proceedings of the 11th Working Conference on Mining Software Repositories. pp. 348–351. MSR 2014, ACM, New York, NY (2014)](http://dl.acm.org/citation.cfm?id=2597117)
 
-<a name="f7">`[7]`</a> [Socher, R., Perelygin, A., Wu, J.Y., Chuang, J., Manning, C.D., Ng, A.Y., Potts, C.: Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank. In: Proceedings of the 2013 Conference on Empirical Methods in Natural Language Processing. Association for Computational Linguistics (October 2013)](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.383.1327&rep=rep1&type=pdf)
+&#128195; <a name="f7">`[7]`</a> [Socher, R., Perelygin, A., Wu, J.Y., Chuang, J., Manning, C.D., Ng, A.Y., Potts, C.: Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank. In: Proceedings of the 2013 Conference on Empirical Methods in Natural Language Processing. Association for Computational Linguistics (October 2013)](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.383.1327&rep=rep1&type=pdf)
 
-<a name="f8">`[8]`</a> [Yngve, V.H.: A model and an hypothesis for language structure. vol. 104, pp. 444–466. American Philosophical Society (1960)](http://www.jstor.org/stable/985230)
+&#128195; <a name="f8">`[8]`</a> [Yngve, V.H.: A model and an hypothesis for language structure. vol. 104, pp. 444–466. American Philosophical Society (1960)](http://www.jstor.org/stable/985230)
 
-<a name="f9">`[9]`</a> [Sweller, J., Chandler, P.: Evidence for cognitive load theory. Cognition and instruction 8(4), 351–362 (1991)](http://www.tandfonline.com/doi/abs/10.1207/s1532690xci0804_5)
+&#128195; <a name="f9">`[9]`</a> [Sweller, J., Chandler, P.: Evidence for cognitive load theory. Cognition and instruction 8(4), 351–362 (1991)](http://www.tandfonline.com/doi/abs/10.1207/s1532690xci0804_5)
 
-<a name="f10">`[10]`</a> [Mayer, R.E., Moreno, R.: Nine ways to reduce cognitive load in multimedia learning. Educational psychologist 38(1), 43–52 (2003)](http://www.tandfonline.com/doi/abs/10.1207/S15326985EP3801_6)
+&#128195; <a name="f10">`[10]`</a> [Mayer, R.E., Moreno, R.: Nine ways to reduce cognitive load in multimedia learning. Educational psychologist 38(1), 43–52 (2003)](http://www.tandfonline.com/doi/abs/10.1207/S15326985EP3801_6)
 
-<a name="f11">`[11]`</a> [Miller, G.: Human memory and the storage of information. IRE Transactions on Information Theory 2(3), 129–137 (1956)](http://ieeexplore.ieee.org/abstract/document/1056815/)
+&#128195; <a name="f11">`[11]`</a> [Miller, G.: Human memory and the storage of information. IRE Transactions on Information Theory 2(3), 129–137 (1956)](http://ieeexplore.ieee.org/abstract/document/1056815/)
 
-<a name="f12">`[12]`</a> [Baddeley, A.: Recent developments in working memory. Current opinion in neurobiology
+&#128195; <a name="f12">`[12]`</a> [Baddeley, A.: Recent developments in working memory. Current opinion in neurobiology
 8(2), 234–238 (1998)](http://www.sciencedirect.com/science/article/pii/S0959438898801451)
 
-<a name="f13">`[13]`</a> [Baddeley, A.: Working memory and language: An overview. Journal of communication
+&#128195; <a name="f13">`[13]`</a> [Baddeley, A.: Working memory and language: An overview. Journal of communication
 disorders 36(3), 189–208 (2003)](http://www.sciencedirect.com/science/article/pii/S0021992403000194)
 
-<a name="f14">`[14]`</a> [Frazier, L.: Syntactic complexity. In: Dowty, D.R., Karttunen, L., Zwicky, A.M. (eds.) Natural language parsing, pp. 129–189. Cambridge University Press (CUP) (1985)](https://scholar.google.com/scholar?hl=en&as_sdt=0,33&cluster=7140502041401728978)
+&#128195; <a name="f14">`[14]`</a> [Frazier, L.: Syntactic complexity. In: Dowty, D.R., Karttunen, L., Zwicky, A.M. (eds.) Natural language parsing, pp. 129–189. Cambridge University Press (CUP) (1985)](https://scholar.google.com/scholar?hl=en&as_sdt=0,33&cluster=7140502041401728978)
 
-<a name="f15">`[15]`</a> [Frazier, L.: Sentence processing: A tutorial review. (1987)](http://psycnet.apa.org/index.cfm?fa=search.displayRecord&uid=1987-98557-025)
+&#128195; <a name="f15">`[15]`</a> [Frazier, L.: Sentence processing: A tutorial review. (1987)](http://psycnet.apa.org/index.cfm?fa=search.displayRecord&uid=1987-98557-025)
 
-<a name="f16">`[16]`</a> [Frazier, L.: Syntactic processing: evidence from dutch. Natural Language & Linguistic
-Theory 5(4), 519–559 (1987)](https://link.springer.com/article/10.1007/BF00138988)
+&#128195; <a name="f16">`[16]`</a> [Frazier, L.: Syntactic processing: evidence from dutch. Natural Language & Linguistic Theory 5(4), 519–559 (1987)](https://link.springer.com/article/10.1007/BF00138988)
 
-<a name="f17">`[17]`</a> [Frazier, L., Taft, L., Roeper, T., Clifton, C., Ehrlich, K.: Parallel structure: A source of facilitation in sentence comprehension. Memory & Cognition 12(5), 421–430 (1984)](https://link.springer.com/article/10.3758%2FBF03198303?LI=true)
+&#128195; <a name="f17">`[17]`</a> [Frazier, L., Taft, L., Roeper, T., Clifton, C., Ehrlich, K.: Parallel structure: A source of facilitation in sentence comprehension. Memory & Cognition 12(5), 421–430 (1984)](https://link.springer.com/article/10.3758%2FBF03198303?LI=true)
 
-<a name="f18">`[18]`</a> [Chomsky, N.: Syntactic structures. Mouton (1957)](https://scholar.google.com/scholar?hl=en&as_sdt=0,33&cluster=8465835827695232082)
+&#128195; <a name="f18">`[18]`</a> [Chomsky, N.: Syntactic structures. Mouton (1957)](https://scholar.google.com/scholar?hl=en&as_sdt=0,33&cluster=8465835827695232082)
 
-<a name="f19">`[19]`</a> [Brown, C., Snodgrass, T., Kemper, S.J., Herman, R., Covington, M.A.: Automatic measurement of propositional idea density from part-of-speech tagging. Behavior Research Methods 40(2), 540–545 (2008)](https://link.springer.com/article/10.3758/BRM.40.2.540)
+&#128195; <a name="f19">`[19]`</a> [Brown, C., Snodgrass, T., Kemper, S.J., Herman, R., Covington, M.A.: Automatic measurement of propositional idea density from part-of-speech tagging. Behavior Research Methods 40(2), 540–545 (2008)](https://link.springer.com/article/10.3758/BRM.40.2.540)
+
+&#128195; <a name="f20">`[20]`</a> [Miller, J.F., Chapman, R.S.: The relation between age and mean length of utterance in morphemes. Journal of Speech, Language, and Hearing Research 24(2), 154–161 (1981)](http://jslhr.pubs.asha.org/article.aspx?articleid=1783746)
