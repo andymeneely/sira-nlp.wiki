@@ -11,9 +11,9 @@ There are a number of ways to calculate `TF-IDF`. We have used the approach impl
 As with the inquisitiveness metric, we used NLTK to tokenize messages in code reviews, but we perform a key preprocessing of the tokens before computing the `TF-IDF`: we map each token to its base form, or lemma. We compute the `TF-IDF` of lemmas instead of tokens in order to account for morphological variation (i.e., the endings we add to words to express different grammatical functions); the words <em>compiles, compiling</em> and <em>compiled</em>, for instance, are all forms of the lemma <em>compile</em>.
 
 ---
-## &#9658; Syntactic
+## &#9658; Syntactic Complexity
 
-Software engineers participating in a code review are required to process a considerable amount of information in reviewing a piece of code. The structural complexity of the language used in code review messages could lead a developer to misunderstand a comment and consequently introduce a spurious change. The <em>syntactic</em> group of metrics is aimed at quantifying the complexity that may be in code review messages.
+Software engineers participating in a code review are required to process a considerable amount of information in reviewing a piece of code. The structural complexity of the language used in code review messages could lead a developer to misunderstand a comment and consequently introduce a spurious change. The <em>syntactic complexity</em> group of metrics is aimed at quantifying the complexity that may be in code review messages.
 
 A variety of metrics have been proposed to quantify the syntactic complexity of natural language sentences. While some of these metrics focus simply on sentence or utterance length<sup> <b>[`[20]`](#f20)</b></sup> or on part of speech information, others use information about the structure of sentences that can be extracted from syntactic parses or trees. In particular, there are several parse-based measures of complexity relying on the assumption that deviations from a given language's typical branching structure (in the case of English, right branching) are indicative of higher complexity<sup> <b>[`[8]`](#f8),[`[14]`](#f14)</b></sup>. In our study, we use three measures of syntactic complexity to quantify the complexity of code review messages: `(1)` Yngve score `(2)` Frazier score, and `(3)` propositional density. We describe the three metrics in greater detail below. The implementation of these metrics, which are adaptations of the algorithms described in Roark <em>et al.</em><sup> <b>[`[1]`](#f1)</b></sup> and Brown <em>et al.</em><sup> <b>[`[19]`](#f19)</b></sup>, have been borrowed from the [Speech Processing &amp; Linguistic Analysis Tool (SPLAT)](https://github.com/meyersbs/SPLAT/).
 
@@ -32,20 +32,11 @@ The Frazier score is similar to the Yngve score with one key distinction: while 
 The algorithm to compute the Frazier score of a sentence is similar to that used to compute its Yngve score. Starting with the leftmost leaf node, each branch leading up to the root of an embedded clause (sentence node) is labeled as 1, with the exception of the branch on the uppermost level of the tree that leads directly to the sentence node, which is labeled as 1.5. This process is repeated for every leftmost leaf node. Labeling stops when the path upward from the leaf node reaches a node that is not the leftmost child of its parent, as shown with dotted lines in the above figure.
 
 ---
-## &#9658; Semantic
-
-### &#9733; Sentiment
-
-Conversations about the security of a software system tend to have a non-neutral sentiment<sup> <b>[`[6]`](#f6)</b></sup>. The <em>sentiment</em> group of metrics is an attempt to capture the sentiment associated with code review messages. Each of the sentiment metrics is calculated as the proportion of sentences in a code review message exhibiting that sentiment. We used proportion of sentences, rather than the actual number of sentences, to control for message size.
-
-We used the sentiment analysis model<sup> <b>[`[7]`](#f7)</b></sup> from the [Stanford CoreNLP](https://github.com/stanfordnlp/CoreNLP) to identify the sentiment expressed in sentences. The model uses information about words and their relationships to classify sentences into one of five sentiment classes: very positive, positive, neutral, negative, and very negative. In our study, we merge very negative and negative into a single negative class and very positive and positive into a single positive class. Furthermore, we do not consider the neutral sentiment in the analysis of the sentiment metrics. In effect, we only consider the positivity (proportion of positive sentiment sentences) and negativity (proportion of the negative sentiment sentences) in the analysis.
-
----
-## &#9658; Sociolinguistic
+## &#9658; Information Content
 
 ### &#9733; Inquisitiveness
 
-Uncovering security flaws in a software system involves a speculative thought process. A reviewer must consider the possibility that even the most unlikely scenario could have an impact on the piece of code being reviewed. The inquisitiveness metric (henceforth called <em>q-density</em> is an attempt to quantify this speculative type of conversation in code reviews.
+Uncovering security flaws in a software system involves a speculative thought process. A reviewer must consider the possibility that even the most unlikely scenario could have an impact on the piece of code being reviewed. The inquisitiveness metric (henceforth called <em>q-density</em>) is an attempt to quantify this speculative type of conversation in code reviews.
 
 Q-density is estimated by counting the number of questions in a code review message. We have used a na&iuml;ve approach to estimate the value of this metric by the frequency of the symbol `?` in the message text. The assumption here is that the number of questions in a message is correlated with the number of occurrences of `?`. We validated this assumption by manually counting the number of questions in a sample of 399 code review messages obtained by random stratified sampling of messages with zero, one, and more than one occurrences of the symbol `?`. In the manual analysis, we not only looked for the `?` symbol but also read the contents of the messages to consider sentences that are phrased as a question but were not terminated by `?`. For instance, here is an excerpt from a message that contains a question (terminated by `?`) and a sentence that is phrased as a question but without being terminated by `?`: <em>"I'm not sure ... immutable. Is it OK ... is called? If it's OK, why we don't ... of MIDIHost"</em>. We used Spearman's rank correlation co-efficient (`ρ`) to quantify the correlation between the manually estimated number of questions and the number of occurrences of the symbol `?`. We found a strong, statistically significant (`p-value < 0.01`), positive correlation with `ρ = 0.93`.
 
@@ -69,6 +60,23 @@ Part-of-speech tags and word order are used to determine likely propositions, an
 | lgtm then                                               | 0.500        | 1.750          | 0.500            |
 
 Although sentence length can serve as a proxy for syntactic complexity, we chose to use more sophisticated metrics because these metrics take the structure of the sentence into consideration. We did, however, assess the correlation between our complexity metrics, aggregated at the message level, and message length, expressed as number of words. We found a statistically significant (`p-value < 0.01`) positive correlation (`Spearman's ρ = 0.69`) between Yngve score and message length. We normalized the Yngve score metric using message length to account for this correlation. The other two syntactic complexity metrics, Frazier score and propositional density, were not significantly correlated with message length in our data.
+
+---
+## &#9658; Sociolinguistic
+
+### &#9733; Sentiment
+
+Conversations about the security of a software system tend to have a non-neutral sentiment<sup> <b>[`[6]`](#f6)</b></sup>. The <em>sentiment</em> group of metrics is an attempt to capture the sentiment associated with code review messages. Each of the sentiment metrics is calculated as the proportion of sentences in a code review message exhibiting that sentiment. We used proportion of sentences, rather than the actual number of sentences, to control for message size.
+
+We used the sentiment analysis model<sup> <b>[`[7]`](#f7)</b></sup> from the [Stanford CoreNLP](https://github.com/stanfordnlp/CoreNLP) to identify the sentiment expressed in sentences. The model uses information about words and their relationships to classify sentences into one of five sentiment classes: very positive, positive, neutral, negative, and very negative. In our study, we merge very negative and negative into a single negative class and very positive and positive into a single positive class. Furthermore, we do not consider the neutral sentiment in the analysis of the sentiment metrics. In effect, we only consider the positivity (proportion of positive sentiment sentences) and negativity (proportion of the negative sentiment sentences) in the analysis.
+
+### &#9733; Formality
+
+<em>Forthcoming...</em>
+
+### &#9733; Politeness
+
+<em>Forthcoming...</em>
 
 ### &#9749; Footnotes
 
