@@ -1,12 +1,8 @@
 # Analyses
 
----
-## Inquisitiveness
+## &#9658; Lexical
 
-Forthcoming...
-
----
-## TF-IDF
+### &#9733; TF-IDF
 
 Widely used in the field of information retrieval<sup> <b>[`[5]`](#f5)</b></sup>, `TF-IDF` is a way to measure the relative importance of a term (word) within a document by normalizing the term's frequency (`TF`) in that document by its frequency in the larger corpus of documents to which that document belongs (inverse document frequency, `IDF`). In our data, a single code review is a document and the corpus is the collection of all code reviews.
 
@@ -15,32 +11,54 @@ There are a number of ways to calculate `TF-IDF`. We have used the approach impl
 As with the inquisitiveness metric, we used NLTK to tokenize messages in code reviews, but we perform a key preprocessing of the tokens before computing the `TF-IDF`: we map each token to its base form, or lemma. We compute the `TF-IDF` of lemmas instead of tokens in order to account for morphological variation (i.e., the endings we add to words to express different grammatical functions); the words <em>compiles, compiling</em> and <em>compiled</em>, for instance, are all forms of the lemma <em>compile</em>.
 
 ---
-## Complexity
+## &#9658; Syntactic
 
-### Yngve & Frazier
+### &#9733; Yngve
 
-The Yngve and Frazier algorithms calculate a measure of syntactic complexity -- the relative difficulty in which it takes a reader to parse a sentence. Our implementations of these algorithms are based on and verified by those described in Roark <em>et al</em><sup> <b>[`[1]`](#f1),[`[2]`](#f2)</b></sup>.
+The Yngve score<sup> <b>[`[8]`](#f8)</b></sup> is a measure of syntactic complexity that is based on cognitive load<sup> <b>[`[9]`](#f9),[`[10]`](#f10)</b></sup>, specifically on the limited capabilities of the working memory<sup> <b>[`[11]`](#f11),[`[12]`](#f12),[`[13]`](#f13)</b></sup>. The Yngve score is computed using the tree representation of a sentence obtained by syntactically parsing the sentence. The tree is scanned using a pushdown stack in a top-down, right-to-left order. For every level of the tree, branches are labeled starting with 0 for the rightmost branch and incrementing by 1 as the parse progresses toward the left branch. Each word is then assigned a word score by summing up the labels for each branch in the path from the root node to the word (leaf node) as seen in Figure~\ref{fig:complexity}. See prior literature from Yngve<sup> <b>[`[8]`](#f8)</b></sup> and Roark <em>et al.</em><sup> <b>[`[1]`](#f1)</b></sup> for more information.
 
-These algorithms are similar in that they traverse the tree structure of a sentence's syntax and assign scores to the branches. They differ in how they traverse the syntax trees and assign those scores. For further details, consult Roark <em>et al</em><sup> <b>[`[1]`](#f1),[`[2]`](#f2)</b></sup>.
+We used the Stanford CoreNLP in conjunction with NLTK to obtain syntactic parse trees for code review messages. In this study we use the mean Yngve score over all words in a sentence. The Yngve score is then averaged for each sentence in a message and for each message in a code review. In the figure below, the solid branches show the assigned Yngve score.
 
-### Content Density & Idea (Proposition) Density
+![](https://writelatex.s3.amazonaws.com/zbcrrztnsdkn/uploads/2163/10187489/1.svg)
 
-Content density is the ratio of [open-class words to closed-class words](https://en.wikipedia.org/wiki/Part_of_speech#Functional_classification), while idea density (or p-density) is the ratio of expressed [propositions](https://en.wikipedia.org/wiki/Proposition) to total words. In both metrics, word classes are determined by the part-of-speech tags assigned by the Berkeley Parser, the categorization of POS tags, and the algorithm used is based on the work of Roark <em>et al</em><sup> <b>[`[2]`](#f2),[`[3]`](#f3)</b></sup>.
+### &#9733; Frazier
 
-<a href="https://www.codecogs.com/eqnedit.php?latex=\text{Content&space;Density}&space;=&space;\frac{\text{Number&space;of&space;Open-Class&space;Words&space;in&space;Document}}{\text{Number&space;of&space;Closed-Class&space;Words&space;in&space;Document}}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\text{Content&space;Density}&space;=&space;\frac{\text{Number&space;of&space;Open-Class&space;Words&space;in&space;Document}}{\text{Number&space;of&space;Closed-Class&space;Words&space;in&space;Document}}" title="\text{Content Density} = \frac{\text{Number of Open-Class Words in Document}}{\text{Number of Closed-Class Words in Document}}" /></a>
+The Frazier score is similar to the Yngve score with one key distinction: while Yngve score is a measure of the the breadth a syntactic tree, Frazier score measures of the depth of the tree<sup> <b>[`[1]`](#f1)</b></sup>. The Frazier score emphasizes embedded clauses (sub-sentences) based on the notion that the number of embedded clauses is associated with greater complexity<sup> <b>[`[14]`](#f14),[`[15]`](#f15),[`[16]`](#f16),[`[17]`](#f17)</b></sup>.
 
-<a href="https://www.codecogs.com/eqnedit.php?latex=\text{Idea&space;Density}&space;=&space;\frac{\text{Number&space;of&space;Expressed&space;Propositions&space;in&space;Document}}{\text{Number&space;of&space;Total&space;Words&space;in&space;Document}}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\text{Idea&space;Density}&space;=&space;\frac{\text{Number&space;of&space;Expressed&space;Propositions&space;in&space;Document}}{\text{Number&space;of&space;Total&space;Words&space;in&space;Document}}" title="\text{Idea Density} = \frac{\text{Number of Expressed Propositions in Document}}{\text{Number of Total Words in Document}}" /></a>
-
-Determining what constitutes a proposition in English is far from straightforward. It requires a lot of dictionary lookups, list traversals, and inefficient looping to compare each word in the document to a set of 37 rules, which can be explored in the CPIDR<sup> <b>[`[4]`](#f4)</b></sup> [source code](http://ai1.ai.uga.edu/caspr/CPIDR-3.2-as-separate-files.zip), or as reimplemented in [SPLAT](https://github.com/meyersbs/SPLAT/blob/master/splat/complexity/idea_density.py).
-
-<b>Note: </b>Neither content- nor idea-density are measures of <em>`syntactic`</em> complexity. Content-density is a simple measure of <em>`lexical`</em> complexity based purely on word frequencies. Idea-density is more of a measure of <em>`semantic`</em> complexity, as it essentially measures how many assertions the speaker is making.
+The algorithm to compute the Frazier score of a sentence is similar to that used to compute its Yngve score. Starting with the leftmost leaf node, each branch leading up to the root of an embedded clause (sentence node) is labeled as 1, with the exception of the branch on the uppermost level of the tree that leads directly to the sentence node, which is labeled as 1.5. This process is repeated for every leftmost leaf node. Labeling stops when the path upward from the leaf node reaches a node that is not the leftmost child of its parent, as shown with dotted lines in the above figure.
 
 ---
-## Sentiment
+## &#9658; Semantic
+
+### &#9733; Sentiment
+
+Conversations about the security of a software system tend to have a non-neutral sentiment<sup> <b>[`[6]`](#f6)</b></sup>. The <em>sentiment</em> group of metrics is an attempt to capture the sentiment associated with code review messages. Each of the sentiment metrics is calculated as the proportion of sentences in a code review message exhibiting that sentiment. We used proportion of sentences, rather than the actual number of sentences, to control for message size.
+
+We used the sentiment analysis model<sup> <b>[`[7]`](#f7)</b></sup> from the [Stanford CoreNLP](https://github.com/stanfordnlp/CoreNLP) to identify the sentiment expressed in sentences. The model uses information about words and their relationships to classify sentences into one of five sentiment classes: very positive, positive, neutral, negative, and very negative. In our study, we merge very negative and negative into a single negative class and very positive and positive into a single positive class. Furthermore, we do not consider the neutral sentiment in the analysis of the sentiment metrics. In effect, we only consider the positivity (proportion of positive sentiment sentences) and negativity (proportion of the negative sentiment sentences) in the analysis.
+
+---
+## &#9658; Sociolinguistic
+
+### &#9733; Inquisitiveness
 
 Forthcoming...
 
-#### Footnotes
+### &#9733; Propositional Density
+
+The propositional density metric (often referred to as p-density) is a socio-linguistic measure of the number of assertions in a sentence. For example, Chomsky's famous sentence "<em>colorless green ideas sleep furiously</em><sup> <b>[`[18]`](#f18)</b></sup>" makes two assertions: `(1)` colorless green ideas sleep, and `(2)` they do it furiously.
+
+Part-of-speech tags and word order are used to determine likely propositions, and  a series of rules is applied to determine how many propositions are expressed in a sentence<sup> <b>[`[19]`](#f19)</b></sup>}. After propositions have been identified, p-density is simply the ratio of the number of expressed propositions in a sentence to the number of words in that sentence.
+
+| <b>Sentence</b>                                         | <b>Yngve</b> | <b>Frazier</b> | <b>P-density</b> |
+|:--------------------------------------------------------|:------------:|:--------------:|:----------------:|
+| This CL will add a new H264 codec to the SDP negotiation when H264 high profile is supported.        | 2.056        | 0.722          | 0.278            |
+| There is a 3.9% decrease in initial load time observed. | 1.500        | 0.750          | 0.200            |
+| fixed as spec says                                      | 0.750        | 1.500          | 0.750            |
+| lgtm then                                               | 0.500        | 1.750          | 0.500            |
+
+Although sentence length can serve as a proxy for syntactic complexity, we chose to use more sophisticated metrics because these metrics take the structure of the sentence into consideration. We did, however, assess the correlation between our complexity metrics, aggregated at the message level, and message length, expressed as number of words. We found a statistically significant (`p-value < 0.01`) positive correlation (`Spearman's ρ = 0.69`) between Yngve score and message length. We normalized the Yngve score metric using message length to account for this correlation. The other two syntactic complexity metrics, Frazier score and propositional density, were not significantly correlated with message length in our data.
+
+### &#9749; Footnotes
 
 <a name="f1">`[1]`</a> [Roark, B., Mitchell, M., Hosom, J. P., Hollingshead, K., & Kaye, J. (2011). Spoken language derived measures for detecting mild cognitive impairment. IEEE transactions on audio, speech, and language processing, 19(7), 2081-2090.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3244269/pdf/nihms337885.pdf)
 
@@ -51,3 +69,34 @@ Forthcoming...
 <a name="f4">`[4]`</a> [Brown, C., Snodgrass, T., Kemper, S. J., Herman, R., & Covington, M. A. (2008). Automatic measurement of propositional idea density from part-of-speech tagging. Behavior research methods, 40(2), 540-545.](http://ai1.ai.uga.edu/caspr/BrownSnodgrassKemperHermanCovington2008.pdf)
 
 <a name="f5">`[5]`</a> [Salton, G., Buckley, C.: Term-weighting approaches in automatic text retrieval. Information Processing & Management 24(5), 513–523 (1988)](http://www.sciencedirect.com/science/article/pii/0306457388900210)
+
+<a name="f6">`[6]`</a> [Pletea, D., Vasilescu, B., Serebrenik, A.: Security and emotion: Sentiment analysis of security discussions on github. In: Proceedings of the 11th Working Conference on Mining Software Repositories. pp. 348–351. MSR 2014, ACM, New York, NY (2014)](http://dl.acm.org/citation.cfm?id=2597117)
+
+<a name="f7">`[7]`</a> [Socher, R., Perelygin, A., Wu, J.Y., Chuang, J., Manning, C.D., Ng, A.Y., Potts, C.: Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank. In: Proceedings of the 2013 Conference on Empirical Methods in Natural Language Processing. Association for Computational Linguistics (October 2013)](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.383.1327&rep=rep1&type=pdf)
+
+<a name="f8">`[8]`</a> [Yngve, V.H.: A model and an hypothesis for language structure. vol. 104, pp. 444–466. American Philosophical Society (1960)](http://www.jstor.org/stable/985230)
+
+<a name="f9">`[9]`</a> [Sweller, J., Chandler, P.: Evidence for cognitive load theory. Cognition and instruction 8(4), 351–362 (1991)](http://www.tandfonline.com/doi/abs/10.1207/s1532690xci0804_5)
+
+<a name="f10">`[10]`</a> [Mayer, R.E., Moreno, R.: Nine ways to reduce cognitive load in multimedia learning. Educational psychologist 38(1), 43–52 (2003)](http://www.tandfonline.com/doi/abs/10.1207/S15326985EP3801_6)
+
+<a name="f11">`[11]`</a> [Miller, G.: Human memory and the storage of information. IRE Transactions on Information Theory 2(3), 129–137 (1956)](http://ieeexplore.ieee.org/abstract/document/1056815/)
+
+<a name="f12">`[12]`</a> [Baddeley, A.: Recent developments in working memory. Current opinion in neurobiology
+8(2), 234–238 (1998)](http://www.sciencedirect.com/science/article/pii/S0959438898801451)
+
+<a name="f13">`[13]`</a> [Baddeley, A.: Working memory and language: An overview. Journal of communication
+disorders 36(3), 189–208 (2003)](http://www.sciencedirect.com/science/article/pii/S0021992403000194)
+
+<a name="f14">`[14]`</a> [Frazier, L.: Syntactic complexity. In: Dowty, D.R., Karttunen, L., Zwicky, A.M. (eds.) Natural language parsing, pp. 129–189. Cambridge University Press (CUP) (1985)](https://scholar.google.com/scholar?hl=en&as_sdt=0,33&cluster=7140502041401728978)
+
+<a name="f15">`[15]`</a> [Frazier, L.: Sentence processing: A tutorial review. (1987)](http://psycnet.apa.org/index.cfm?fa=search.displayRecord&uid=1987-98557-025)
+
+<a name="f16">`[16]`</a> [Frazier, L.: Syntactic processing: evidence from dutch. Natural Language & Linguistic
+Theory 5(4), 519–559 (1987)](https://link.springer.com/article/10.1007/BF00138988)
+
+<a name="f17">`[17]`</a> [Frazier, L., Taft, L., Roeper, T., Clifton, C., Ehrlich, K.: Parallel structure: A source of facilitation in sentence comprehension. Memory & Cognition 12(5), 421–430 (1984)](https://link.springer.com/article/10.3758%2FBF03198303?LI=true)
+
+<a name="f18">`[18]`</a> [Chomsky, N.: Syntactic structures. Mouton (1957)](https://scholar.google.com/scholar?hl=en&as_sdt=0,33&cluster=8465835827695232082)
+
+<a name="f19">`[19]`</a> [Brown, C., Snodgrass, T., Kemper, S.J., Herman, R., Covington, M.A.: Automatic measurement of propositional idea density from part-of-speech tagging. Behavior Research Methods 40(2), 540–545 (2008)](https://link.springer.com/article/10.3758/BRM.40.2.540)
