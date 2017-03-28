@@ -62,7 +62,7 @@ Part-of-speech tags and word order are used to determine likely propositions, an
 Although sentence length can serve as a proxy for syntactic complexity, we chose to use more sophisticated metrics because these metrics take the structure of the sentence into consideration. We did, however, assess the correlation between our complexity metrics, aggregated at the message level, and message length, expressed as number of words. We found a statistically significant (`p-value < 0.01`) positive correlation (`Spearman's ρ = 0.69`) between Yngve score and message length. We normalized the Yngve score metric using message length to account for this correlation. The other two syntactic complexity metrics, Frazier score and propositional density, were not significantly correlated with message length in our data.
 
 ---
-## &#9658; Sociolinguistic
+## &#9658; Pragmatic
 
 ### &#9733; Sentiment
 
