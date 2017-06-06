@@ -169,3 +169,77 @@ I plan to add the ability for the `-year` argument to be a list of years.
     # Output: [INF] Using lemma 'bug' for term 'bugs'.
     #         [INF] TF-IDF for term 'bug' in review 1286193008 is 3.438.
 ```
+
+---
+## 4: [Lemmatization & Tokenization](https://github.com/andymeneely/sira-nlp/issues/11)
+
+Emily and Cissi expressed concern over using NLTK's WordNetLemmatizer based on past experiences. They suggested switching to [SpaCy](https://spacy.io/). I have re-implemented `/app/lib/nlp/lemmatizer.py` to use SpaCy, but there were slight inconsistencies between the tokens from NLTK and the lemmas from SpaCy. To avoid this altogether, I re-implemented `/app/lib/nlp/tokenizer.py` using SpaCy as well.
+
+### Problems:
+
+- SpaCy is exceptionally slow. We believe this is due to it spinning up multiple threads for completing simple operations; this likely results in the high memory usage we've seen on the server.
+- In an attempt to make lemmatization faster and more accurate, I looked into other libraries. NLTK, [gensim](https://radimrehurek.com/gensim/), and [TextBlob](https://textblob.readthedocs.io/en/dev/) all use the WordNetLemmatizer, which, as Emily and Cissi suggested, is prone to mistakes. There is no significant difference in speed between these three libraries.
+- SpaCy is the only reputable python library I could find that uses a different algorithm, which as we have seen, is very accurate, but horribly slow. I refactored some of my implementation of SpaCy (yet to be pushed), and gained some speed up, but it is still too slow to be a viable lemmatizer for our needs.
+- Based on a suggestion from Cissi, I looked at the [documentation](http://www.nltk.org/_modules/nltk/stem/wordnet.html#WordNetLemmatizer) for NLTK's WNL, and found that part of the reason it is so inaccurate is because it assumes that every token you give it is a noun, <b>unless</b> you give it a different part-of-speech tag. I tried giving the WNL a POS tag along with the token and saw a large increase in accuracy (with a tiny decrease in speed), but still many errors (see below for examples).
+- Based on the errors I have seen, I tried using a few different techniques for correcting these errors, including the use of the [CMUDICT](http://www.speech.cs.cmu.edu/cgi-bin/cmudict) partnered with [Levenshtein distance](https://en.wikipedia.org/wiki/Levenshtein_distance), and another [library](https://www.nodebox.net/code/index.php/Linguistics#verb_conjugation) that claims the ability to uninflect verbs. The former attempt drastically reduced the speed of lemmatization (but it was still faster than using SpaCy), and the latter was unsuccessful.
+
+### Example Lemmatization Errors
+
+| Input Token              | Old NLTK Output              | SpaCy Output                        |
+|:-------------------------|:-----------------------------|:------------------------------------|
+| as                       | <b>&#10007;</b> a            | <b>&#10004;</b> as                  |
+| checked                  | <b>&#10007;</b> checked      | <b>&#10004;</b> check               |
+| 've                      | <b>&#10007;</b> 've          | <b>&#10007;</b> ' , ve              |
+| tear-down                | <b>&#10004;</b> tear-down    | <b>&#10007;</b> tear, -, down       |
+| committed                | <b>&#10007;</b> committed    | <b>&#10004;</b> commit              |
+| closer                   | <b>&#10004;</b> closer       | <b>&#10007;</b> close               |
+| rewrote                  | <b>&#10007;</b> rewrote      | <b>&#10004;</b> rewrite             |
+| chopped                  | <b>&#10007;</b> chopped      | <b>&#10004;</b> chop                |
+| uploaded                 | <b>&#10007;</b> uploaded     | <b>&#10004;</b> upload              |
+| pass                     | <b>&#10007;</b> pas          | <b>&#10004;</b> pass                |
+| l-g-t-m                  | <b>&#10004;</b> l-g-t-m      | <b>&#10007;</b> l, -, g, -, t, -, m |
+| left                     | <b>&#10007;</b> left         | <b>&#10004;</b> leave               |
+| created                  | <b>&#10007;</b> created      | <b>&#10004;</b> create              |
+|                          |                              |                                     |
+| ENV='PROD'<br>-year=2008 | <b>&#10004;</b> 10.2 seconds | <b>&#10007;</b> 87.8 minutes        |
+
+In summary, SpaCy tries to <em>correct</em> the tokens it is given by splitting hyphenated `-`, backticked `\`` and apostrophized `'` phrases into their own tokens. I would consider these errors. NLTK assumes the tokens it is given are correct, but it usually fails to uninflect verbs (turn past- and future-tense verbs into their base, or present-tense form).
+
+I also saw these very interesting differences that I don't know what to make of:
+
+| Input Token(s)                            | NLTK Output                              | SpaCy Output                           |
+|:-----------------------------------------:|:----------------------------------------:|:--------------------------------------:|
+| better                                    | well                                     | good                                   |
+| I, removed, the, comment, and, merged, the, two, conditions, ., Done, ., Done, . | I, remove, the, comment, and, merge, the, two, condition, ., Done, ., Done, .    | i, remove, the, comment, and, merge, the, two, condition, ., do, ., done, .  |
+
+### Conclusions
+
+SpaCy, while more accurate, just isn't viable due to it's slow processing and high memory usage. I believe it may be possible to try and correct the errors in lemmatization from NLTK, but it will take some time (unless I simply hardcode every error I observe). What do you think?
+
+### Fix
+
+I have implemented a few fixes to the NLTK lemmatization process. Using a list of verbs and their conjugations ([source](https://www.nodebox.net/code/index.php/Linguistics)), I check and see if the returned lemma is one of those conjugations, and if it is, I use the unconjugated (uninflected) verb as the lemma. There are a few other checks I do (such as turning `'ll` into `well` and `'m` into `am`).
+
+### Results
+
+| Input Token              | Old NLTK Output              | SpaCy Output                        | New NLTK Output              |
+|:-------------------------|:-----------------------------|:------------------------------------|:-----------------------------|
+| as                       | <b>&#10007;</b> a            | <b>&#10004;</b> as                  | <b>&#10004;</b> as           |
+| checked                  | <b>&#10007;</b> checked      | <b>&#10004;</b> check               | <b>&#10004;</b> check        |
+| 've                      | <b>&#10007;</b> 've          | <b>&#10007;</b> ' , ve              | <b>&#10004;</b> have         |
+| tear-down                | <b>&#10004;</b> tear-down    | <b>&#10007;</b> tear, -, down       | <b>&#10004;</b> tear-down    |
+| committed                | <b>&#10007;</b> committed    | <b>&#10004;</b> commit              | <b>&#10004;</b> commit       |
+| closer                   | <b>&#10004;</b> closer       | <b>&#10007;</b> close               | <b>&#10004;</b> closer       |
+| rewrote                  | <b>&#10007;</b> rewrote      | <b>&#10004;</b> rewrite             | <b>&#10004;</b> rewrite      |
+| chopped                  | <b>&#10007;</b> chopped      | <b>&#10004;</b> chop                | <b>&#10004;</b> chop         |
+| uploaded                 | <b>&#10007;</b> uploaded     | <b>&#10004;</b> upload              | <b>&#10004;</b> upload       |
+| pass                     | <b>&#10007;</b> pas          | <b>&#10004;</b> pass                | <b>&#10004;</b> pass         |
+| l-g-t-m                  | <b>&#10004;</b> l-g-t-m      | <b>&#10007;</b> l, -, g, -, t, -, m | <b>&#10004;</b> l-g-t-m      |
+| left                     | <b>&#10007;</b> left         | <b>&#10004;</b> leave               | <b>&#10004;</b> leave        |
+| created                  | <b>&#10007;</b> created      | <b>&#10004;</b> create              | <b>&#10004;</b> create       |
+|                          |                              |                                     |                              |
+| ENV='PROD'<br>-year=2008 | <b>&#10004;</b> 10.2 seconds | <b>&#10007;</b> 87.8 minutes        | <b>&#10004;</b> 14.5 minutes |
+
+### Conclusions
+
+As you can see, all of the known errors from the previous NLTK lemmatization process have been fixed. We lost a little bit of speed, but overall, we've made a huge improvement over SpaCy!
