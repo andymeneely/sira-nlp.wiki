@@ -100,7 +100,7 @@ WHERE r.document -> 'files' @> '["path/to/baz.c"]';
 (6 rows)
 ```
 
-
+---
 ## 2: [Manual Addition of Certain Missing Bugs](https://github.com/andymeneely/sira-nlp/issues/5)
 
 One of the key pieces of information in the project is the mapping between vulnerabilities (identified by their CVE) and bugs. The most accurate source from which to identify the mapping is the Google's issue tracking system, Monorail. Unfortunately, the vulnerability information in Monorail is not exhaustive. To overcome this limitation, a decision was made to identify bug-vulnerability mapping from other sources such as the [Chrome Releases Blog](https://chromereleases.googleblog.com/), through the list of references on the [CVE directory](http://cve.mitre.org/), or any other online source. The files `app/data/vulnerabilities/blog.csv` and `app/data/vulnerabilities/manual.csv` contain the mappings identified from the Chrome Releases Blog and other online sources (including the CVE directory), respectively.
@@ -119,3 +119,53 @@ The solution, rather a workaround, to the limitation is to manually add the miss
  * `bug.status`: `Redacted`, to help separate the manually added bugs.
  * `bug.type`: `Bug-Security`, to follow existing conventions.
  * `bug.document` = `{}`, an empty dictionary in Python cast to JSON.
+
+---
+## 3: [TF-IDF via manage.py](https://github.com/andymeneely/sira-nlp/issues/8)
+
+Previously, TF-IDF was calculated without using the database by traversing local copies of the reviews in `json` format. Now, TF-IDF queries the database for the information it needs for calculations.
+
+TF-IDF can be run via the command line:
+``` bash
+    ENV='DEV' ./manage.py tfidf [-id ID] [-year YEAR] [--lemma] term
+```
+
+In order to run, the user must supply an `-id` or a `-year`. `-id` is a unique review ID. If both options are specified, the `-year` option will be ignored. `term` is the token to calculate TF-IDF on. `--lemma` is an optional argument that defaults to `False`. If included, the TF-IDF calculation will be based on the lemma of `term`.
+
+### app/queryStrings.py
+
+The file [/app/queryStrings.py](https://github.com/andymeneely/sira-nlp/blob/master/app/queryStrings.py) contains a collection of functions for querying the database directly. By passing arguments to these functions, TF-IDF can be calculated for any word/lemma for a single review, or for all of the reviews in a designated year. Currently, this file only contains functions directly related to TF-IDF calculations.
+
+### Forthcoming
+
+I plan to add the ability for the `-year` argument to be a list of years.
+
+### Examples
+
+``` bash
+    # This will calculate TF-IDF of the term 'bug' for the review with ID=1286193008
+    # against all of the reviews in the database.
+    ENV='DEV' ./manage.py tfidf -id=1286193008 bug
+
+    # Output: [INF] TF-IDF for term 'bug' in review 1286193008 is 0.003.
+
+    # This will exhibit the same behavior as the previous example, ignoring the -year
+    # option.
+    ENV='DEV' ./manage.py tfidf -id=1286193008 -year=2016 bug
+
+    # This will calculate the TF-IDF of the term 'bug' for every review from 2016. The
+    # document-frequency is calculated based on the review from 2016, not all of the
+    # reviews in the database.
+    ENV='DEV' ./manage.py tfidf -year=2016 bug
+
+    # Output: [INF] TF-IDF for reviews from 2016:
+    #         [INF] TF-IDF for term 'bug' in review 2149523002 is 0.001.
+    #         [INF] Skipping 21 reviews where TF-IDF was 0.
+
+    # This will calculate the TF-IDF of the lemma of 'bugs' ('bug') for the review with
+    # ID=1286193008
+    ENV='DEV' ./manage.py tfidf -id=1286193008 --lemma bugs
+
+    # Output: [INF] Using lemma 'bug' for term 'bugs'.
+    #         [INF] TF-IDF for term 'bug' in review 1286193008 is 3.438.
+```
